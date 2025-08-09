@@ -1,10 +1,11 @@
-import { APIGatewayProxyHandler } from 'aws-lambda';
+import { APIGatewayProxyEvent } from 'aws-lambda';
 import { v4 as uuid } from 'uuid';
 import { putCustomItem } from '../services/db.service';
+import { withAuth } from '../utils/verify-token';
 
 type BodyPayload = Record<string, any>;
 
-export const handler: APIGatewayProxyHandler = async event => {
+const baseHandler = async (event: APIGatewayProxyEvent) => {
   try {
     if (!event.body) {
       return { statusCode: 400, body: JSON.stringify({ message: 'Empty body' }) };
@@ -34,3 +35,5 @@ export const handler: APIGatewayProxyHandler = async event => {
     };
   }
 };
+
+export const handler = withAuth(baseHandler);

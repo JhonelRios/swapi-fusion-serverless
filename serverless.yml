@@ -50,6 +50,12 @@ custom:
       migrate: true
 
 functions:
+  authToken:
+    handler: src/handlers/auth.handler
+    events:
+      - httpApi:
+          path: /auth/token
+          method: post
   getFusion:
     handler: src/handlers/fusion.handler
     events:

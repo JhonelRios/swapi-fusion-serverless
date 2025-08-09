@@ -1,5 +1,6 @@
-import { APIGatewayProxyHandler } from 'aws-lambda';
+import { APIGatewayProxyEvent } from 'aws-lambda';
 import { queryHistory } from '../services/db.service';
+import { withAuth } from '../utils/verify-token';
 
 function decodeStartKey(param?: string) {
   if (!param) return undefined;
@@ -11,7 +12,7 @@ function decodeStartKey(param?: string) {
   }
 }
 
-export const handler: APIGatewayProxyHandler = async event => {
+const baseHandler = async (event: APIGatewayProxyEvent) => {
   try {
     const q = event.queryStringParameters || {};
     const limit = q.limit ? Math.max(1, Math.min(100, Number(q.limit))) : 10;
@@ -40,3 +41,5 @@ export const handler: APIGatewayProxyHandler = async event => {
     };
   }
 };
+
+export const handler = withAuth(baseHandler);
