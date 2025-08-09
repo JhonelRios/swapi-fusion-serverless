@@ -1,0 +1,110 @@
+service: rimac-technical-test
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: us-east-1
+  memorySize: 256
+  timeout: 10
+  environment:
+    DDB_CACHE_TABLE: ${self:service}-Cache
+    DDB_HISTORY_TABLE: ${self:service}-History
+    DDB_CUSTOM_TABLE: ${self:service}-Custom
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:GetItem
+            - dynamodb:Query
+            - dynamodb:UpdateItem
+            - dynamodb:Scan
+          Resource: '*'
+  httpApi:
+    cors:
+      allowedOrigins:
+        - '*'
+      allowedMethods:
+        - GET
+        - POST
+      allowedHeaders:
+        - Content-Type
+
+plugins:
+  - serverless-offline
+  - serverless-dynamodb
+
+build:
+  esbuild:
+    minify: false
+    format: esm
+    target: node20
+
+custom:
+  serverless-dynamodb:
+    start:
+      port: 8000
+      inMemory: true
+      migrate: true
+
+functions:
+  getFusion:
+    handler: src/handlers/fusion.handler
+    events:
+      - httpApi:
+          path: /fusionados
+          method: get
+  postStore:
+    handler: src/handlers/store.handler
+    events:
+      - httpApi:
+          path: /almacenar
+          method: post
+  getHistory:
+    handler: src/handlers/history.handler
+    events:
+      - httpApi:
+          path: /historial
+          method: get
+
+resources:
+  Resources:
+    CacheTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.DDB_CACHE_TABLE}
+        AttributeDefinitions:
+          - AttributeName: cacheKey
+            AttributeType: S
+        KeySchema:
+          - AttributeName: cacheKey
+            KeyType: HASH
+        BillingMode: PAY_PER_REQUEST
+    HistoryTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.DDB_HISTORY_TABLE}
+        AttributeDefinitions:
+          - AttributeName: pk
+            AttributeType: S
+          - AttributeName: sk
+            AttributeType: N
+        KeySchema:
+          - AttributeName: pk
+            KeyType: HASH
+          - AttributeName: sk
+            KeyType: RANGE
+        BillingMode: PAY_PER_REQUEST
+    CustomTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.DDB_CUSTOM_TABLE}
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH
+        BillingMode: PAY_PER_REQUEST

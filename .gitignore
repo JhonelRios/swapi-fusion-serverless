@@ -1,0 +1,48 @@
+# Node dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Serverless build/output
+.serverless/
+.sls-next/
+
+# AWS SAM / CloudFormation
+.aws-sam/
+cdk.out/
+
+# TypeScript build output
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+*.tmp
+*.temp
+
+# Coverage and testing
+coverage/
+.nyc_output/
+
+# IDE and OS files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local AWS credentials (optional — keep if needed)
+.aws/credentials
+.aws/config
+
+.dynamodb
