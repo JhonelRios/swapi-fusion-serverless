@@ -1,12 +1,23 @@
 import { APIGatewayProxyResult } from 'aws-lambda';
 import { handler as historyHandler } from '../../src/handlers/history';
+import jwt from 'jsonwebtoken';
 import * as dbService from '../../src/services/db.service';
+import { SECRET } from '../../src/utils/constants';
 
 jest.mock('../../src/services/db.service');
+
+const temporalToken = jwt.sign({ user: 'test' }, SECRET);
 
 describe('historyHandler simple cases', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  const getEventWithAuth = () => ({
+    headers: {
+      Authorization: `Bearer ${temporalToken}`,
+    },
+    queryStringParameters: {},
   });
 
   it('returns existing history items', async () => {
@@ -17,7 +28,7 @@ describe('historyHandler simple cases', () => {
     });
 
     const res = (await historyHandler(
-      { queryStringParameters: {} } as any,
+      getEventWithAuth() as any,
       {} as any,
       () => {}
     )) as APIGatewayProxyResult;
@@ -37,7 +48,7 @@ describe('historyHandler simple cases', () => {
     });
 
     const res = (await historyHandler(
-      { queryStringParameters: {} } as any,
+      getEventWithAuth() as any,
       {} as any,
       () => {}
     )) as APIGatewayProxyResult;

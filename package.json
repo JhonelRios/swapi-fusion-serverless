@@ -2,7 +2,6 @@
   "name": "stefanini-rimac",
   "version": "1.0.0",
   "main": "index.js",
-  "type": "module",
   "scripts": {
     "dev": "serverless offline start",
     "deploy": "serverless deploy",

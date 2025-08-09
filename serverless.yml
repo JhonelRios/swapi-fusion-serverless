@@ -39,7 +39,7 @@ plugins:
 build:
   esbuild:
     minify: false
-    format: esm
+    format: cjs
     target: node20
 
 custom:
