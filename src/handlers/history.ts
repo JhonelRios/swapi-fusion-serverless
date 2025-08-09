@@ -1,6 +1,7 @@
 import { APIGatewayProxyEvent } from 'aws-lambda';
 import { queryHistory } from '../services/db.service';
 import { withAuth } from '../utils/verify-token';
+import logger from '../utils/logger';
 
 function decodeStartKey(param?: string) {
   if (!param) return undefined;
@@ -8,15 +9,20 @@ function decodeStartKey(param?: string) {
     const json = Buffer.from(param, 'base64').toString('utf-8');
     return JSON.parse(json);
   } catch {
+    logger.warn({ param }, 'Failed to decode startKey');
     return undefined;
   }
 }
 
 const baseHandler = async (event: APIGatewayProxyEvent) => {
+  logger.info({ query: event.queryStringParameters }, 'Start history handler');
+
   try {
     const q = event.queryStringParameters || {};
     const limit = q.limit ? Math.max(1, Math.min(100, Number(q.limit))) : 10;
     const startKey = decodeStartKey(q.startKey);
+
+    logger.debug({ limit, startKey }, 'Parameters parsed');
 
     const res: any = await queryHistory(limit, startKey);
 
@@ -24,6 +30,8 @@ const baseHandler = async (event: APIGatewayProxyEvent) => {
     const encodedNext = lastEvaluatedKey
       ? Buffer.from(JSON.stringify(lastEvaluatedKey)).toString('base64')
       : null;
+
+    logger.info({ count: res.Count, nextStartKey: encodedNext }, 'History fetched');
 
     return {
       statusCode: 200,
@@ -34,7 +42,8 @@ const baseHandler = async (event: APIGatewayProxyEvent) => {
       }),
     };
   } catch (error: any) {
-    console.error('history.handler error', error);
+    logger.error('history.handler error', error);
+
     return {
       statusCode: 500,
       body: JSON.stringify({ message: 'Internal Server Error', error: error?.message }),
